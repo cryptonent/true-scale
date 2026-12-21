@@ -14,7 +14,7 @@ The agent researches the numbers, writes one scene file, looks at the result in 
 
 ## Examples
 
-Three scenes come with it, in `engine/scenes/`. See them live at https://cryptonent.github.io/true-scale/, or run any of them with `node tools/serve.mjs` and open `http://127.0.0.1:5197/?scene=<name>`.
+Four scenes come with it, in `engine/scenes/`. See them live at https://cryptonent.github.io/true-scale/, or run any of them with `node tools/serve.mjs` and open `http://127.0.0.1:5197/?scene=<name>`.
 
 ### Solana wallet swap fees, stacked in coins (`aurus-fees`)
 
@@ -33,6 +33,12 @@ The first true-scale page. Each coin is 0.001 SOL, the flat fee [Aurus](https://
 | Jupiter Mobile | 0% to 0.5% by token | [Jupiter's fee docs](https://docs.jup.ag/user-docs/global/mobile/fees); 0.1% on a live quote on 19 Dec 2026 |
 
 On a $100,000,000 swap, a 0.85% fee is $850,000. In coins of 0.001 SOL (SOL at $59.24 on 20 Dec 2026) that is 14,348,413 coins, a stack 25.1 km tall, nearly the cruising height of an SR-71 Blackbird. On Aurus the same swap costs one coin, about $0.06. The full method and every transaction are in [Solana wallet swap fees, measured on chain](https://www.aur.us/blog/solana-wallet-swap-fees-measured-on-chain/). Aurus charges 0.1% on swaps under $25.
+
+### Crypto stolen in 2026, in $100 bills (`crypto-stolen`)
+
+Live: https://cryptonent.github.io/true-scale/crypto-stolen/
+
+Chainalysis found that over $10 billion in crypto was stolen from January to early December 2026 ([2027 Crypto Crime Report](https://www.chainalysis.com/blog/2027-crypto-crime-report-stolen-funds/), published 17 December 2026). Hacks of crypto services took nearly $9 billion of it and personal wallet compromises just over $1.3 billion. In $100 bills, $10 billion is 100,000,000 bills in a stack 10.9 km tall, past a Boeing 747's typical cruising height of 35,000 ft (10.7 km). Chainalysis gives no closer figure, so the real stack is a little taller.
 
 ### The US national debt in $100 bills (`us-debt`)
 
@@ -85,6 +91,7 @@ The tools need Node 18 or later and an installed Chrome (or set `CHROME_PATH`). 
 | `engine/` | The page: three.js, the landmark models, and the code that draws a scene. A complete static site. |
 | `engine/scenes/aurus-fees.js` | Example: Solana wallet swap fees, as coins of one Aurus fee. Brand, finale and film card. |
 | `engine/scenes/money-stack.js` | Example: money as a stack of US bills. |
+| `engine/scenes/crypto-stolen.js` | Example: crypto stolen in 2026 in $100 bills. |
 | `engine/scenes/us-debt.js` | Example: the US national debt in $100 bills. |
 | `tools/` | `new`, `check`, `serve`, `record`, `bake` and `site`. |
 

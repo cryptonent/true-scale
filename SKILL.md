@@ -42,6 +42,7 @@ This copies the engine into `<folder>` (a complete static site that opens on you
 
 - `aurus-fees.js`: swap fees by wallet, counted in coins of 0.001 SOL, with a brand, a finale and a film card. The fullest example.
 - `money-stack.js`: an amount of money in $1, $20 or $100 bills. Short, no finale.
+- `crypto-stolen.js`: crypto stolen in 2026 in $100 bills. The source gives only a lower bound ("over $10 billion"), so the stack uses it and the fine print says the real one is taller.
 - `us-debt.js`: the US national debt in $100 bills, with a brought object (a shipping container) and a stack that ends past geostationary orbit. Written by an agent from this file alone.
 
 ## 4. Write the scene
