@@ -1,0 +1,9 @@
+{
+  "name": "true-scale-tools",
+  "private": true,
+  "type": "module",
+  "description": "Checks and records true-scale scenes in headless Chrome.",
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}
