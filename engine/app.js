@@ -1059,12 +1059,14 @@ function startScene() {
     // While the stack is still growing, the amount line follows the count on
     // screen (rounded as it is shown), not the slider, so the two always agree.
     const nOnScreen = coinsNow < 10 ? Math.round(coinsNow * 10) / 10 : coinsNow < 1e9 ? Math.round(coinsNow) : coinsNow;
-    const xNow = settled || landed >= 0 ? trade : xFor(w, Math.max(nOnScreen, 1e-9));
-    const c = ctx(w, Number.isFinite(xNow) ? Math.min(Math.max(xNow, S.input.min), S.input.max) : trade, coinsNow);
+    const moving = !settled && landed < 0;
+    const nNow = moving ? nOnScreen : coinsNow;
+    const xNow = moving ? xFor(w, Math.max(nOnScreen, 1e-9)) : trade;
+    const c = ctx(w, Number.isFinite(xNow) ? Math.min(Math.max(xNow, S.input.min), S.input.max) : trade, nNow);
     const aurusOn = landed >= 0 && landed > 0.25;
     // After the fall the figure rolls down from the stack's to a single unit.
     const roll = landed < 0 ? 0 : sstep(0.25, 1.05, landed);
-    const nShown = roll > 0 ? Math.exp(mix(Math.log(Math.max(coinsNow, 1e-9)), 0, roll)) : coinsNow;
+    const nShown = roll > 0 ? Math.exp(mix(Math.log(Math.max(coinsNow, 1e-9)), 0, roll)) : nNow;
     const single = !!S.finale && aurusOn && landed > 0.45;
     hudEl.classList.toggle('one', single);
     hudK.textContent = single ? S.finale.kicker : w.kicker ?? S.text.kicker(c);
