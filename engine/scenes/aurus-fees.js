@@ -90,7 +90,7 @@ export default {
 
   fine: [
     "App fee only. Network fees are extra in every wallet. SOL at $59.24 on 20 Dec 2026, so one Aurus fee of 0.001 SOL is $0.06. Aurus charges a flat 0.001 SOL per swap, and 0.1% on swaps under $25.",
-    "Phantom 0.85% and Backpack 0.85% are their published rates. Solflare does not publish a rate; about 0.81% is what its fee wallet received on chain from 1 to 17 Dec 2026. Axiom and Trojan charge 1%. Jupiter Mobile 0.1% is from a live quote on 19 Dec 2026.",
+    'Phantom 0.85% and Backpack 0.85% are their published rates (<a href="https://help.phantom.com/hc/en-us/articles/5985106844435-Swap-tokens-in-Phantom">Phantom</a>, <a href="https://support.backpack.exchange/legal/backpack-wallet/terms-and-conditions">Backpack terms, section 5</a>). Solflare does not publish a rate; about 0.81% is what its <a href="https://orbmarkets.io/address/2rbMgYvzAb3xDk6vXrzKkY3VwsmyDZsJTkvB3JJYsRzA">fee wallet</a> received on chain from 1 to 17 Dec 2026. Axiom and Trojan charge 1% (<a href="https://docs.trojan.com/faqs">Trojan FAQ</a>). Jupiter Mobile 0.1% is from a live quote on 19 Dec 2026. The method and every transaction are in <a href="https://www.aur.us/blog/solana-wallet-swap-fees-measured-on-chain/">Solana wallet swap fees, measured on chain</a>.',
   ],
 
   film: {

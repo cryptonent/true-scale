@@ -12,6 +12,34 @@ It is built for AI agents. Give this repository to Claude, or any coding agent, 
 
 The agent researches the numbers, writes one scene file, looks at the result in a headless browser, fixes what is off, and hands you a static web page and, if you want, a video.
 
+## Examples
+
+Three scenes come with it, in `engine/scenes/`. Run any of them with `node tools/serve.mjs` and open `http://127.0.0.1:5197/?scene=<name>`.
+
+### Solana wallet swap fees, stacked in coins (`aurus-fees`)
+
+The first true-scale page. Each coin is 0.001 SOL, the flat fee [Aurus](https://www.aur.us) charges per swap, and each wallet's fee on the same swap is stacked as a tower of those coins. The rates, as measured on chain from 1 to 17 December 2026:
+
+| Wallet | Swap fee | Source |
+|---|---|---|
+| Aurus | Flat 0.001 SOL per swap | [Example swap](https://orbmarkets.io/tx/5RRFc4TVXsAuni9k4XfWPkHoT8thGXegaYdu5Dgmc576CNDjbb8uEvN9RYCMYZLLSXnAknZuQRNB2JSW1Xf6NAyu): a $10,580 swap paid 0.001 SOL |
+| Phantom | 0.85% | [Phantom's swap help page](https://help.phantom.com/hc/en-us/articles/5985106844435-Swap-tokens-in-Phantom); 632 of 651 swaps measured paid exactly 0.85% |
+| Backpack | 0.85% | Section 5 of its [wallet terms](https://support.backpack.exchange/legal/backpack-wallet/terms-and-conditions) (0.68% for BP token holders); 313 of 343 swaps paid 0.85% |
+| Solflare | about 0.81% | Not published; 312 of 372 swaps paid 0.81% ([fee account](https://orbmarkets.io/address/2rbMgYvzAb3xDk6vXrzKkY3VwsmyDZsJTkvB3JJYsRzA)) |
+| Axiom | 1% | 690 of 700 trades paid 1% |
+| Trojan | 1% | [Trojan's FAQ](https://docs.trojan.com/faqs) |
+| Jupiter Mobile | 0% to 0.5% by token | [Jupiter's fee docs](https://docs.jup.ag/user-docs/global/mobile/fees); 0.1% on a live quote on 19 Dec 2026 |
+
+On a $100,000,000 swap, a 0.85% fee is $850,000. In coins of 0.001 SOL (SOL at $59.24 on 20 Dec 2026) that is 14,348,413 coins, a stack 25.1 km tall, nearly the cruising height of an SR-71 Blackbird. On Aurus the same swap costs one coin, about $0.06. The full method and every transaction are in [Solana wallet swap fees, measured on chain](https://www.aur.us/blog/solana-wallet-swap-fees-measured-on-chain/). Aurus charges 0.1% on swaps under $25.
+
+### The US national debt in $100 bills (`us-debt`)
+
+Total public debt outstanding was $40,859,375,553,777.73 on 17 December 2026 ([US Treasury, Debt to the Penny](https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/debt-to-the-penny)). Every US bill is 0.0043 inches thick, so that is 408.6 billion $100 bills in a stack 44,627 km tall: higher than geostationary satellites, 35,786 km up. A billion dollars is 1.09 km of $100 bills, taller than the Burj Khalifa. This scene was written by an agent working from `SKILL.md` alone, as a test of the skill.
+
+### Money in $1, $20 or $100 bills (`money-stack`)
+
+Every US bill is the same size whatever it is worth, so a million dollars is 1.09 m of $100 bills, 5.5 m of $20 bills or 109 m of $1 bills.
+
 ## Use it as a Claude skill
 
 Put this repository in your skills folder, then ask for a comparison. `SKILL.md` tells Claude the whole workflow. For Claude Code:
@@ -34,9 +62,10 @@ node tools/new.mjs my-page my-scene        # copy the engine, start a scene file
 node tools/check.mjs my-scene --dir my-page   # stills and numbers at several values
 node tools/serve.mjs --dir my-page             # open http://127.0.0.1:5197
 node tools/record.mjs my-scene --dir my-page  # a 1080x1350 video (needs ffmpeg)
+node tools/bake.mjs my-scene --dir my-page --url https://example.com/my-page/  # before it goes online
 ```
 
-The tools need Node 18 or later and an installed Chrome (or set `CHROME_PATH`). `record.mjs` also needs ffmpeg. The page itself needs nothing: `my-page/` is a static site for any host.
+The tools need Node 18 or later and an installed Chrome (or set `CHROME_PATH`). `record.mjs` also needs ffmpeg. The page itself needs nothing: `my-page/` is a static site for any host. `bake.mjs` writes the page's words into its HTML so search engines and AI assistants can read and cite it, and adds a link preview card.
 
 ## What is in here
 
@@ -47,9 +76,10 @@ The tools need Node 18 or later and an installed Chrome (or set `CHROME_PATH`). 
 | `docs/library.md` | The landmarks, their heights and models. |
 | `docs/template.js` | The starting scene file. |
 | `engine/` | The page: three.js, the landmark models, and the code that draws a scene. A complete static site. |
-| `engine/scenes/aurus-fees.js` | Example: swap fees by wallet, as coins of one Aurus fee. Brand, finale and film card. |
+| `engine/scenes/aurus-fees.js` | Example: Solana wallet swap fees, as coins of one Aurus fee. Brand, finale and film card. |
 | `engine/scenes/money-stack.js` | Example: money as a stack of US bills. |
-| `tools/` | `new`, `check`, `serve` and `record`. |
+| `engine/scenes/us-debt.js` | Example: the US national debt in $100 bills. |
+| `tools/` | `new`, `check`, `serve`, `record` and `bake`. |
 
 ## Bring your own objects
 

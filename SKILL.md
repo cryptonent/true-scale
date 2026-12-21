@@ -38,10 +38,11 @@ From this skill's folder:
 node tools/new.mjs <folder> <scene-name>
 ```
 
-This copies the engine into `<folder>` (a complete static site that opens on your scene) and writes `<folder>/scenes/<scene-name>.js` from a template full of TODOs. Read [docs/scene-format.md](docs/scene-format.md) for every key, and the two examples in `engine/scenes/`:
+This copies the engine into `<folder>` (a complete static site that opens on your scene) and writes `<folder>/scenes/<scene-name>.js` from a template full of TODOs. Read [docs/scene-format.md](docs/scene-format.md) for every key, and the examples in `engine/scenes/`:
 
 - `aurus-fees.js`: swap fees by wallet, counted in coins of 0.001 SOL, with a brand, a finale and a film card. The fullest example.
 - `money-stack.js`: an amount of money in $1, $20 or $100 bills. Short, no finale.
+- `us-debt.js`: the US national debt in $100 bills, with a brought object (a shipping container) and a stack that ends past geostationary orbit. Written by an agent from this file alone.
 
 ## 4. Write the scene
 
@@ -80,11 +81,19 @@ Records the tour at 1080x1350, 60 fps, frame by frame, into `<folder>/out/<scene
 
 ## 7. Hand it over
 
+Before it goes online, bake the scene's words into the page:
+
+```
+node tools/bake.mjs <scene-name> --dir <folder> --url https://where.it/will/live/
+```
+
+The page draws its text with JavaScript, which most search engines' and AI assistants' crawlers do not run. Baking writes the heading, intro, table, sources and fine print into `index.html`, so they can read and cite it, and adds a preview card (title, description and an `og.jpg` still) for links shared on X and elsewhere. Bake again after any change to the scene.
+
 The folder is a static site: `node tools/serve.mjs --dir <folder>` to open it locally, and any static host (GitHub Pages, Netlify, Vercel, S3) to publish it. Tell the user what the page shows, the sources behind each number, and anything you estimated.
 
 ## Rules
 
 - True scale, always. Exaggerate only what would be invisible, and the page says so.
-- Every number sourced and dated in the fine print.
+- Every number sourced and dated in the fine print, with links: the fine print is what people and AI assistants check.
 - Short, plain words. No hype in the heading; the stack does the work.
 - Credit every model that is not yours. The library's credits are added automatically.
