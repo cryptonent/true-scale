@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-scene="money-stack">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Money, stacked in bills</title>
+<meta name="description" content="Every US bill is the same size, whatever it is worth. Pick an amount and a bill.">
+<meta property="og:type" content="website" data-bake>
+<meta property="og:title" content="Money, stacked in bills" data-bake>
+<meta property="og:description" content="Every US bill is the same size, whatever it is worth. Pick an amount and a bill." data-bake>
+<meta name="twitter:card" content="summary_large_image" data-bake>
+<link rel="canonical" href="https://cryptonent.github.io/true-scale/money-stack/" data-bake>
+<meta property="og:url" content="https://cryptonent.github.io/true-scale/money-stack/" data-bake>
+<meta property="og:image" content="https://cryptonent.github.io/true-scale/money-stack/og.jpg" data-bake>
+<meta name="twitter:image" content="https://cryptonent.github.io/true-scale/money-stack/og.jpg" data-bake>
+<style>
+@font-face{font-family:Geist;font-weight:700;font-display:swap;src:url(assets/Geist-Bold.woff2)}
+@font-face{font-family:Geist;font-weight:600;font-display:swap;src:url(assets/Geist-SemiBold.woff2)}
+@font-face{font-family:Geist;font-weight:500;font-display:swap;src:url(assets/Geist-Medium.woff2)}
+:root{color-scheme:dark;--bg:#050812;--ink:#fff9ed;--mute:#98a0b6;--soft:#c8cddb;--line:rgba(255,255,255,.09);--gold:#ffcd68;--brand:#FDD33F}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Geist,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.stage{position:relative;height:100svh;min-height:640px;overflow:hidden;background:#04060f}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s}
+.stage.ready #gl{opacity:1}
+.stage:not(.ready) .labels{visibility:hidden}
+.nogl-msg{display:none}
+.stage.nogl .nogl-msg{display:block;position:absolute;left:24px;right:24px;top:45%;text-align:center;color:var(--soft)}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(#03081799,#04061400 37%,#06092100 72%,#020615c0)}
+.topbar{position:absolute;left:28px;right:28px;top:24px;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:32px;pointer-events:none}
+.top{max-width:640px}
+.brand{display:inline-block;pointer-events:auto}
+.brand svg{height:24px;width:auto;display:block}
+h1{font-size:clamp(28px,3.2vw,44px);line-height:1.04;letter-spacing:-.045em;margin:18px 0 8px;font-weight:700;text-shadow:0 2px 18px #040817d0}
+h1 em{font-style:normal;color:var(--gold)}
+.top p{margin:0;color:var(--soft);max-width:46ch;font-size:15px;line-height:1.45;text-shadow:0 1px 14px #000;text-wrap:pretty}
+.hud{text-align:right;text-shadow:0 2px 14px rgba(2,6,23,.6);flex:none;max-width:440px}
+.hud .k{display:block;color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.115em;text-transform:uppercase}
+[hidden]{display:none!important}
+.hud b{display:block;white-space:nowrap;font-size:calc(clamp(44px,5vw,76px) * var(--fit,1));font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;margin:8px 0 6px}
+.hud .s{display:block;color:var(--gold);font-size:clamp(19px,1.7vw,26px);font-weight:600;letter-spacing:-.035em;line-height:1.15}
+.hud.one b{color:var(--gold)}
+.hud.one .s{color:var(--ink)}
+.hud .x{display:block;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:6px}
+.hud .n,.top .more{display:none}
+.labels{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.dimsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#dim{stroke:rgba(255,249,237,.5);stroke-width:1.2;fill:none}
+#alt{stroke:rgba(200,214,240,.4);stroke-width:1;stroke-dasharray:3 5;fill:none}
+#meas,#lead{stroke:#ffe6a8;stroke-width:2;fill:none;filter:drop-shadow(0 0 4px #d88923);transition:opacity .25s}
+#measDot,#leadDot{fill:#fff1c6;filter:drop-shadow(0 0 6px #d88923)}
+#mag{stroke:rgba(255,205,104,.55);stroke-width:1;fill:none}
+#ring{stroke:var(--gold);stroke-width:1.75;fill:rgba(255,205,104,.07)}
+#pulse{stroke:var(--gold);stroke-width:1.25;fill:none}
+.pin{position:absolute;left:0;top:0;will-change:transform;transition:opacity .3s;text-shadow:0 0 1px #050812,0 0 3px rgba(5,8,18,.95),0 0 8px rgba(5,8,18,.85),0 0 18px rgba(5,8,18,.7);white-space:nowrap}
+.pin b{display:block;font-weight:700;letter-spacing:-.03em}
+.pin span{display:block;color:var(--gold);font-size:13px;font-weight:600}
+.pin.lm{text-align:center;opacity:0}
+.pin.lm b{font-size:16px}
+.pin.lm::after{content:"";position:absolute;left:var(--lx,50%);top:100%;width:1px;height:var(--lead,10px);background:linear-gradient(rgba(255,249,237,.5),rgba(255,249,237,.12))}
+.pin.tower{text-align:right}
+.pin.tower .k{display:none}
+.pin.tower b{font-size:19px;line-height:1.15;font-variant-numeric:tabular-nums}
+.pin.one{font-size:13px;color:var(--gold);font-weight:600;text-align:center;background:rgba(6,10,24,.8);border:1px solid rgba(255,205,104,.35);border-radius:10px;padding:4px 10px 5px;text-shadow:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pin.one span{color:#f3e5bd;font-weight:500}
+.pin.finale{opacity:0}
+.pin.finale b{font-size:clamp(24px,2.6vw,36px);line-height:1.1}
+.pin.finale span{font-size:clamp(16px,1.6vw,22px);margin-top:4px}
+.pip{position:absolute;width:116px;aspect-ratio:1;left:0;bottom:calc(100% + 10px);border:1px solid rgba(255,205,104,.6);pointer-events:none;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.pip.off{visibility:hidden}
+.pip-top{display:none}
+.stage.nogl .pip{display:none}
+.pip .t{position:absolute;left:8px;right:8px;bottom:6px;line-height:1.25;text-shadow:0 0 1px #050812,0 0 3px rgba(5,8,18,.95),0 0 8px rgba(5,8,18,.85)}
+.pip .t b{display:block;font-size:11px;font-weight:700;letter-spacing:-.01em}
+.pip .t span{display:block;font-size:11px;font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums}
+.pip .t i{font-style:normal}
+@media (min-width:1360px){.pip{width:164px;left:calc(-164px - 18px);bottom:0}.pip .t{left:10px;bottom:8px}.pip .t b,.pip .t span{font-size:13px}}
+.hudrow{display:contents}
+@media (min-width:721px) and (max-width:1359px){.panel .pip{display:none}.hudrow{display:flex;align-items:flex-start;gap:16px;flex:none}.pip-top{display:block;position:relative;left:auto;bottom:auto;flex:none;width:116px;order:-1;margin-top:4px}}
+.panel{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(980px,calc(100% - 32px));background:rgba(7,11,26,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:20px;padding:12px 18px 14px;z-index:4}
+.ctl{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:6px 22px;align-items:center}
+.trade label{display:block;color:var(--mute);font-size:13px}
+.trade output{display:block;font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+#play{border:1px solid rgba(255,205,104,.5);background:rgba(255,205,104,.1);color:var(--gold);border-radius:999px;padding:0 18px;min-height:44px;font-weight:600;cursor:pointer;white-space:nowrap}
+#play:hover{background:rgba(255,205,104,.18)}
+#play[aria-pressed=true]{background:var(--gold);color:#111}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#1b2440,#9c7a3a 60%,#ffcd68)}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#1b2440,#9c7a3a 60%,#ffcd68)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--gold);border:3px solid #050812;box-shadow:0 0 0 1px rgba(255,205,104,.6),0 0 18px rgba(255,205,104,.45);margin-top:-10px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--gold);border:3px solid #050812;box-shadow:0 0 0 1px rgba(255,205,104,.6),0 0 18px rgba(255,205,104,.45)}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+.ticks{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;margin:-8px 2px 0;font-variant-numeric:tabular-nums}
+.ticks.placed{display:block;position:relative;height:18px}
+.ticks.placed span{position:absolute;top:0;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--soft);cursor:pointer;font-size:15px}
+.chips button:hover{color:var(--ink);border-color:rgba(255,255,255,.2)}
+.chips button[aria-pressed=true]{background:rgba(255,249,237,.13);border-color:rgba(255,249,237,.6);color:var(--ink)}
+.chips button:focus-visible,#play:focus-visible,.brand:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:720px){
+  .topbar{left:16px;right:16px;top:14px;flex-direction:column;gap:10px}
+  h1{margin:12px 0 6px;font-size:26px}
+  .top p{font-size:14px}
+  .hud{text-align:left;flex:0 1 auto;min-width:0}
+  .hud .k{font-size:11px}
+  .hud b{font-size:calc(40px * var(--fit,1));margin:4px 0 2px}
+  .hud .s{font-size:17px}
+  .hud .x{font-size:14px;margin-top:4px}
+  .panel{bottom:10px;width:calc(100% - 20px);padding:10px 14px 12px;border-radius:16px}
+  .ctl{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}
+  .slide{grid-column:1/-1;grid-row:2}
+  #play{grid-row:1;grid-column:2}
+  .trade output{font-size:22px}
+  .chips{margin-top:8px}
+  .panel .pip{display:none}
+  .hudrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;max-width:100%;min-width:0}
+  .pip-top{display:block;position:relative;left:auto;bottom:auto;flex:none;width:96px;margin-top:2px}
+  .pip .t{left:6px;bottom:4px}
+  .pip .t b,.pip .t span{font-size:10px}
+}
+.all{max-width:1100px;margin:0 auto;padding:56px 20px 64px}
+.all h2{font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.03em;margin:0 0 18px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:13px}
+tr.us td{color:var(--gold);font-weight:600}
+.fine{color:#767e94;font-size:12px;line-height:1.6;max-width:96ch;margin:30px 0 0}
+.fine p{margin:0 0 8px}
+.fine a{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.18);text-underline-offset:2px}
+footer{border-top:1px solid var(--line);padding:22px 20px;text-align:center;color:var(--mute);font-size:14px}
+footer a{color:var(--gold);text-decoration:none;font-weight:600}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){#gl,.pin{transition:none}}
+/* Film mode (?film): the page tools/record.mjs records. No controls, no
+   table, sized for a phone feed (the video is 1080 wide, drawn at 540 and 2x),
+   with the end card on top. */
+html.film,html.film body{overflow:hidden}
+html.film .stage{height:100vh;min-height:0}
+html.film .panel{visibility:hidden;height:0;padding:0;border:0;bottom:0}
+html.film .all,html.film footer{display:none}
+html.film h1{font-size:31px;margin:12px 0 6px}
+html.film .top p{font-size:15px}
+html.film .hud .k{font-size:13px}
+html.film .hud b{font-size:calc(54px * var(--fit,1));margin:5px 0 3px}
+html.film .hud .s{font-size:21px}
+html.film .hud .x{font-size:16px}
+html.film .pip-top{width:118px}
+html.film .pip .t b,html.film .pip .t span{font-size:12px}
+html.film .pin.lm b{font-size:18px}
+html.film .pin span{font-size:14px}
+html.film .pin.tower b{font-size:21px}
+html.film .pin.one{font-size:14px}
+html.film .pin.finale b{font-size:30px}
+html.film .pin.finale span{font-size:20px}
+#card{position:absolute;inset:0;z-index:10;opacity:0;pointer-events:none;background:radial-gradient(60% 34% at 50% 36%,rgba(255,190,70,.16),rgba(255,190,70,0) 70%),rgba(3,5,12,.88);text-align:center}
+#card [data-at]{opacity:0}
+#card .logo{position:absolute;left:50%;top:193px;width:260px;margin-left:-130px}
+#card .logo svg{width:100%;height:auto;display:block}
+#card h2{position:absolute;left:0;right:0;top:318px;margin:0;font-size:35px;line-height:1.1;font-weight:700;letter-spacing:-.04em;color:#fff9ed}
+#card .url{position:absolute;left:0;right:0;top:372px;font-size:23px;font-weight:600;letter-spacing:-.02em;color:#ffcd68}
+#card .fine{position:absolute;left:26px;right:26px;bottom:22px;margin:0;color:#fff9ed;font-size:11.5px;line-height:1.45;font-weight:500;max-width:none}
+#card .fine span{display:block}
+#card .credits{margin-top:8px;font-size:9.5px;line-height:1.4;color:#c8cddb}
+.wait main,.wait footer{visibility:hidden}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!-- ?film records the tour as a video, and ?clock runs the page on the
+     recorder's clock without the film styling (tools/check.mjs): film.js takes
+     over the clock first. -->
+<script>(()=>{const q=new URLSearchParams(location.search),h=document.documentElement;h.classList.add('wait');if(q.has('film'))h.classList.add('film');if(q.has('film')||q.has('clock'))document.write('<script src="./film.js"><\/script>')})()</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<!-- Every module the page needs, fetched at once instead of one import at a time. -->
+<link rel="modulepreload" href="./vendor/three.core.js"><link rel="modulepreload" href="./vendor/three.module.js"><link rel="modulepreload" href="./app.js"><link rel="modulepreload" href="./scene.js"><link rel="modulepreload" href="./library.js"><link rel="modulepreload" href="./custom.js"><link rel="modulepreload" href="./models.js"><link rel="modulepreload" href="./meshes.js"><link rel="modulepreload" href="./models/bounds.js"><link rel="modulepreload" href="./objects.js"><link rel="modulepreload" href="./fittings.js"><link rel="modulepreload" href="./detail.js"><link rel="modulepreload" href="./mint.js"><link rel="modulepreload" href="./studio.js"><link rel="modulepreload" href="./stack.js"><link rel="modulepreload" href="./sky.js"><link rel="modulepreload" href="./life.js"><link rel="modulepreload" href="./vendor/addons/utils/BufferGeometryUtils.js"><link rel="modulepreload" href="./vendor/addons/libs/meshopt_decoder.module.js">
+</head>
+<body>
+<main>
+<section class="stage" id="stage">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <p class="nogl-msg">This page needs WebGL to draw the 3D scene. The table below has the same numbers.</p>
+  <div class="labels" aria-hidden="true">
+    <svg class="dimsvg"><path id="alt"/><path id="meas"/><circle id="measDot" r="4.5"/><circle id="pulse" r="0"/><circle id="ring" r="0"/><path id="dim"/><path id="lead"/><circle id="leadDot" r="5"/><path id="mag"/></svg>
+    <div id="labels"></div>
+    <div class="pin tower" id="pinTower"><span class="k" id="pinTowerName"></span><b id="pinTowerH"></b></div>
+    <div class="pin one" id="pinOne"></div>
+    <div class="pin finale" id="pinFinale"><b></b><span></span></div>
+  </div>
+  <div class="topbar">
+    <header class="top">
+      <a class="brand" id="brand" href="#"></a>
+      <h1 id="heading">Money, stacked in <em>bills</em></h1>
+      <p id="intro">Every US bill is the same size, whatever it is worth. Pick an amount and a bill.</p>
+    </header>
+    <div class="hudrow">
+    <div class="hud" id="hud" aria-hidden="true">
+      <span class="k" id="hudK"></span>
+      <b id="hudFee"></b>
+      <span class="s" id="hudSwap"></span>
+      <span class="x" id="hudX"></span>
+      <span class="n" id="hudNote"></span>
+    </div>
+    <div class="pip pip-top off" id="pipTop" aria-hidden="true"><div class="t"><b>Up close</b><span><i>1&times;</i></span></div></div>
+    </div>
+  </div>
+  <p class="sr" aria-live="polite" id="live">$100 bills: 10,000 bills to make $1,000,000, 10,000 bills. As a stack that is 1.09 m tall, between a traffic cone and a person.</p>
+  <div class="panel" id="panel">
+    <div class="pip off" id="pip" aria-hidden="true"><div class="t"><b>Up close</b><span>Magnified <i>1&times;</i></span></div></div>
+    <div class="ctl">
+      <div class="trade"><label for="trade" id="tradeLabel">Amount</label><output id="tradeOut" for="trade">$1,000,000</output></div>
+      <div class="slide">
+        <input id="trade" type="range" min="0" max="1000" step="1" value="333">
+        <div class="ticks" id="ticks" aria-hidden="true"><span style="left:0.00%;transform:translateX(0%)">$100</span><span style="left:28.57%;transform:translateX(-50%)">$10K</span><span style="left:57.14%;transform:translateX(-50%)">$1M</span><span style="left:85.71%;transform:translateX(-50%)">$100M</span><span style="left:100.00%;transform:translateX(-100%)">$1B</span></div>
+      </div>
+      <button type="button" id="play" aria-pressed="false">Play from $100</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Compare"><button type="button" data-w="hundreds" aria-pressed="true">$100 bills</button><button type="button" data-w="twenties" aria-pressed="false">$20 bills</button><button type="button" data-w="ones" aria-pressed="false">$1 bills</button></div>
+  </div>
+</section>
+<section class="all">
+  <h2 id="allTitle">$1,000,000 in each bill</h2>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr id="allHead"><th>Bill</th><th>Worth</th><th>Bills</th><th>Stack height</th><th>About as tall as</th></tr></thead>
+    <tbody id="allRows"><tr><td data-l="Bill">$100 bills</td><td data-l="Worth">$100 each</td><td data-l="Bills">10,000</td><td data-l="Stack height">1.09 m</td><td data-l="About as tall as">between a traffic cone and a person</td></tr><tr><td data-l="Bill">$20 bills</td><td data-l="Worth">$20 each</td><td data-l="Bills">50,000</td><td data-l="Stack height">5.46 m</td><td data-l="About as tall as">between a double-decker bus and a two-storey house</td></tr><tr><td data-l="Bill">$1 bills</td><td data-l="Worth">$1 each</td><td data-l="Bills">1,000,000</td><td data-l="Stack height">109 m</td><td data-l="About as tall as">about Big Ben</td></tr></tbody>
+  </table>
+  </div>
+  <div class="fine" id="fine"><p>US bills measure 6.14 by 2.61 inches and are 0.0043 inches thick, whatever their value (<a href="https://web.archive.org/web/20041211040320/http://www.moneyfactory.com:80/section.cfm/19">Bureau of Engraving and Printing FAQ</a>, archived 11 Dec 2004). The stack is of new, flat bills; used bills stack a little taller.</p><p>Bills are drawn the size of every US bill, 6.14 by 2.61 inches and 0.0043 inches thick. Stack and landmark heights are to scale. Far away, the stack and the planes are drawn larger than true size so they stay visible. Mountains are true width and height but pressed to a third front to back, and the gaps between landmarks are simplified. The display plinths under the landmarks add at most 1% to their height. Plane heights are typical cruising altitudes: 35,000 ft for a Boeing 747, up to 60,000 ft for Concorde and 85,000 ft for the SR-71 Blackbird.</p><p>3D models are CC BY, simplified and glazed for this page: <a href="https://www.thingiverse.com/thing:4373870">London Bus</a> by Winslow, <a href="https://www.thingiverse.com/thing:26244">Two-Story Spec House</a> by pwc-phil, <a href="https://www.thingiverse.com/thing:1153115">Leaning Tower of Pisa</a> by timrbsnow, <a href="https://www.thingiverse.com/thing:406107">Solid Big Ben</a> by MakeALot, <a href="https://www.thingiverse.com/thing:5808540">Eiffel Tower</a>, <a href="https://www.thingiverse.com/thing:5847632">Empire State Building</a> and <a href="https://www.thingiverse.com/thing:5800117">Burj Khalifa</a> by Blaha_Design, <a href="https://www.thingiverse.com/thing:4324170">Boeing 747 8I</a> by Xdhsqj, <a href="https://www.thingiverse.com/thing:1376878">Model Concorde</a> by FL_PROFIT and <a href="https://www.thingiverse.com/thing:3086550">Blackbird SR 71</a> by Occupied_Brain, all on Thingiverse, and <a href="https://sketchfab.com/3d-models/dennis-posed-004-male-standing-business-model-e211ffd52a96416e89c0cc415a388d61">Dennis Posed 004</a> by Renderpeople on Sketchfab. Mountain terrain from SRTM data courtesy of the U.S. Geological Survey.</p></div>
+</section>
+</main>
+<footer id="footer">Made with <a href="https://github.com/cryptonent/true-scale">true-scale</a></footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
