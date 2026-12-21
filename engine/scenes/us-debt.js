@@ -137,6 +137,18 @@ export default {
     ],
   },
 
+  film: {
+    stops: ['person', 'bus', 'eiffel', 'burj', 'everest', 'b747', 'sr71', 'iss', 'gps', 'geo'],
+    move: 0.75,
+    hold: 0.45,
+    lead: 600,
+    card: {
+      title: 'Made with true-scale',
+      url: 'github.com/cryptonent/true-scale',
+      fine: [`US total public debt, $40.86 trillion on ${DEBT_DATE} (US Treasury). Every US bill is 0.0043 inches thick. Heights to scale.`],
+    },
+  },
+
   fine: [
     `The debt is the US Treasury's total public debt outstanding, $40,859,375,553,777.73 on ${DEBT_DATE}, the latest day published on 21 Dec 2026 (<a href="${TREASURY}">Debt to the Penny</a>, <a href="${TREASURY_API}">data</a>). It is debt held by the public (${usd(DEBT_PUBLIC)}) plus intragovernmental holdings (${usd(DEBT_INTRAGOV)}). In $100 bills that is ${Math.round(BILLS).toLocaleString('en-US')} bills, a stack ${km(TOP)} tall.`,
     `US bills measure 6.14 by 2.61 inches and are 0.0043 inches thick, whatever their value (<a href="${BEP_FAQ}">Bureau of Engraving and Printing FAQ</a>, archived 11 Dec 2004; the current BEP FAQ no longer gives the size). The stack is of new, flat bills; used bills stack a little taller.`,

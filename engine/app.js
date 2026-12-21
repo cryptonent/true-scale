@@ -1056,7 +1056,11 @@ function startScene() {
     const settled = Math.abs(cam.lH - Math.log(Math.max(targetH, 1e-5))) < 2e-3;
     const shownH = settled ? targetH : Hd;
     const coinsNow = shownH / U.t;
-    const c = ctx(w, trade, coinsNow);
+    // While the stack is still growing, the amount line follows the count on
+    // screen (rounded as it is shown), not the slider, so the two always agree.
+    const nOnScreen = coinsNow < 10 ? Math.round(coinsNow * 10) / 10 : coinsNow < 1e9 ? Math.round(coinsNow) : coinsNow;
+    const xNow = settled || landed >= 0 ? trade : xFor(w, Math.max(nOnScreen, 1e-9));
+    const c = ctx(w, Number.isFinite(xNow) ? Math.min(Math.max(xNow, S.input.min), S.input.max) : trade, coinsNow);
     const aurusOn = landed >= 0 && landed > 0.25;
     // After the fall the figure rolls down from the stack's to a single unit.
     const roll = landed < 0 ? 0 : sstep(0.25, 1.05, landed);
