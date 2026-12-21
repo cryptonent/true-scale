@@ -79,6 +79,7 @@ const where = (c) => {
 };
 
 export default {
+  footer: 'Made with <a href="https://github.com/cryptonent/true-scale">true-scale</a>',
   title: 'The US national debt, stacked in $100 bills',
   heading: 'The US debt in *$100 bills*',
   intro: `The US owed ${usd(DEBT)} on ${DEBT_DATE}. Each bill is $100.`,

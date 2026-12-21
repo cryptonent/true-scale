@@ -14,9 +14,11 @@ The agent researches the numbers, writes one scene file, looks at the result in 
 
 ## Examples
 
-Three scenes come with it, in `engine/scenes/`. Run any of them with `node tools/serve.mjs` and open `http://127.0.0.1:5197/?scene=<name>`.
+Three scenes come with it, in `engine/scenes/`. See them live at https://cryptonent.github.io/true-scale/, or run any of them with `node tools/serve.mjs` and open `http://127.0.0.1:5197/?scene=<name>`.
 
 ### Solana wallet swap fees, stacked in coins (`aurus-fees`)
+
+Live: https://cryptonent.github.io/true-scale/aurus-fees/
 
 The first true-scale page. Each coin is 0.001 SOL, the flat fee [Aurus](https://www.aur.us) charges per swap, and each wallet's fee on the same swap is stacked as a tower of those coins. The rates, as measured on chain from 1 to 17 December 2026:
 
@@ -34,9 +36,13 @@ On a $100,000,000 swap, a 0.85% fee is $850,000. In coins of 0.001 SOL (SOL at $
 
 ### The US national debt in $100 bills (`us-debt`)
 
+Live: https://cryptonent.github.io/true-scale/us-debt/
+
 Total public debt outstanding was $40,859,375,553,777.73 on 17 December 2026 ([US Treasury, Debt to the Penny](https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/debt-to-the-penny)). Every US bill is 0.0043 inches thick, so that is 408.6 billion $100 bills in a stack 44,627 km tall: higher than geostationary satellites, 35,786 km up. A billion dollars is 1.09 km of $100 bills, taller than the Burj Khalifa. This scene was written by an agent working from `SKILL.md` alone, as a test of the skill.
 
 ### Money in $1, $20 or $100 bills (`money-stack`)
+
+Live: https://cryptonent.github.io/true-scale/money-stack/
 
 Every US bill is the same size whatever it is worth, so a million dollars is 1.09 m of $100 bills, 5.5 m of $20 bills or 109 m of $1 bills.
 
@@ -63,6 +69,7 @@ node tools/check.mjs my-scene --dir my-page   # stills and numbers at several va
 node tools/serve.mjs --dir my-page             # open http://127.0.0.1:5197
 node tools/record.mjs my-scene --dir my-page  # a 1080x1350 video (needs ffmpeg)
 node tools/bake.mjs my-scene --dir my-page --url https://example.com/my-page/  # before it goes online
+node tools/site.mjs --url https://you.github.io/repo/  # several scenes as one site, with a front page
 ```
 
 The tools need Node 18 or later and an installed Chrome (or set `CHROME_PATH`). `record.mjs` also needs ffmpeg. The page itself needs nothing: `my-page/` is a static site for any host. `bake.mjs` writes the page's words into its HTML so search engines and AI assistants can read and cite it, and adds a link preview card.
@@ -79,7 +86,7 @@ The tools need Node 18 or later and an installed Chrome (or set `CHROME_PATH`). 
 | `engine/scenes/aurus-fees.js` | Example: Solana wallet swap fees, as coins of one Aurus fee. Brand, finale and film card. |
 | `engine/scenes/money-stack.js` | Example: money as a stack of US bills. |
 | `engine/scenes/us-debt.js` | Example: the US national debt in $100 bills. |
-| `tools/` | `new`, `check`, `serve`, `record` and `bake`. |
+| `tools/` | `new`, `check`, `serve`, `record`, `bake` and `site`. |
 
 ## Bring your own objects
 

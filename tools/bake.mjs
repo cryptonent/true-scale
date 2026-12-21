@@ -36,14 +36,16 @@ await v.steps(4, 30);
 const got = await v.page.evaluate(() => {
   const $ = (id) => document.getElementById(id);
   const html = {};
-  for (const id of ['brand', 'heading', 'intro', 'tradeLabel', 'tradeOut', 'play', 'ticks', 'chips', 'live', 'allTitle', 'allHead', 'allRows', 'fine', 'footer']) html[id] = $(id).innerHTML;
+  // null: the page removes the element (a scene with no brand or footer), so
+  // the baked copy keeps it empty for the page to remove again.
+  for (const id of ['brand', 'heading', 'intro', 'tradeLabel', 'tradeOut', 'play', 'ticks', 'chips', 'live', 'allTitle', 'allHead', 'allRows', 'fine', 'footer']) html[id] = $(id)?.innerHTML ?? null;
   return {
     html,
     title: document.title,
     description: document.querySelector('meta[name=description]').content,
     chipsHidden: $('chips').hidden,
-    brandHref: $('brand').getAttribute('href'),
-    brandLabel: $('brand').getAttribute('aria-label'),
+    brandHref: $('brand')?.getAttribute('href'),
+    brandLabel: $('brand')?.getAttribute('aria-label'),
   };
 });
 if (url) fs.writeFileSync(path.join(dir, 'og.jpg'), await v.page.screenshot({ type: 'jpeg', quality: 86 }));
@@ -63,13 +65,14 @@ for (const [id, inner] of Object.entries(got.html)) {
     console.warn(`no element with id="${id}" in index.html; skipped`);
     continue;
   }
-  s = s.replace(re, (_, open, tag, _old, close) => open + inner + close);
+  s = s.replace(re, (_, open, tag, _old, close) => open + (inner ?? '') + close);
 }
-s = s.replace(/<a class="brand" id="brand" href="[^"]*"/, `<a class="brand" id="brand" href="${esc(got.brandHref ?? '#')}"${got.brandLabel ? ` aria-label="${esc(got.brandLabel)}"` : ''}`);
+// Replacements are functions so a $ in the text ("$100 bills") is kept as is.
+s = s.replace(/<a class="brand" id="brand" href="[^"]*"/, () => `<a class="brand" id="brand" href="${esc(got.brandHref ?? '#')}"${got.brandLabel ? ` aria-label="${esc(got.brandLabel)}"` : ''}`);
 s = s.replace(/(<div class="chips" id="chips"[^>]*?)( hidden)?>/, `$1${got.chipsHidden ? ' hidden' : ''}>`);
-s = s.replace(/<html lang="en"[^>]*>/, `<html lang="en" data-scene="${esc(name)}">`);
-s = s.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(got.title)}</title>`);
-s = s.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(got.description)}">`);
+s = s.replace(/<html lang="en"[^>]*>/, () => `<html lang="en" data-scene="${esc(name)}">`);
+s = s.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(got.title)}</title>`);
+s = s.replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${esc(got.description)}">`);
 // Link previews (X, Slack, iMessage) and the page's own address. Tags from an
 // earlier bake are replaced, not added twice.
 s = s.replace(/\n<(meta|link) [^>]*data-bake[^>]*>/g, '');
@@ -83,7 +86,7 @@ if (url) {
   const abs = (p) => new URL(p, url).href;
   tags.push(['link', `rel="canonical" href="${esc(url)}"`], ['meta', `property="og:url" content="${esc(url)}"`], ['meta', `property="og:image" content="${esc(abs('og.jpg'))}"`], ['meta', `name="twitter:image" content="${esc(abs('og.jpg'))}"`]);
 }
-s = s.replace(/(<meta name="description" content="[^"]*">)/, `$1${tags.map(([t, a]) => `\n<${t} ${a} data-bake>`).join('')}`);
+s = s.replace(/(<meta name="description" content="[^"]*">)/, (m) => m + tags.map(([t, a]) => `\n<${t} ${a} data-bake>`).join(''));
 fs.writeFileSync(file, s);
 console.log(`baked ${name} into ${file}${url ? ' (with og.jpg)' : ''}`);
 console.log(`  title: ${got.title}\n  table rows: ${(got.html.allRows.match(/<tr/g) || []).length}\n  fine print: ${(got.html.fine.match(/<p>/g) || []).length} paragraphs`);

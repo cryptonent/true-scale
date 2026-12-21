@@ -30,9 +30,9 @@ export default {
   title: 'Swap fees, stacked in coins',
   heading: 'Swap fees, stacked in *coins*',
   intro: 'Each coin is 0.001 SOL, the fee Aurus charges on a swap.',
-  description: "An interactive 3D page that stacks a wallet's swap fee as a tower of coins, where each coin is one Aurus fee of 0.001 SOL. Drag the trade size slider and pick a wallet such as Phantom, Axiom or Jupiter Mobile, and the tower grows past real landmarks from a die past the Eiffel Tower and Mount Everest to the cruising heights of a Boeing 747, Concorde and the SR-71. Dark studio scene with gold coins and porcelain landmarks on display plinths, where the sky turns black with stars as the tower climbs, like a size comparison video. Each tour ends with the camera falling back down to one glowing Aurus coin.",
+  description: "Each coin is 0.001 SOL, the flat fee Aurus charges per swap. Pick a trade size and a wallet, such as Phantom, Backpack or Axiom, and see its fee on the same swap stacked as coins at true size beside real landmarks.",
   brand: { href: 'https://www.aur.us', label: 'Aurus', svg: LOGO },
-  footer: 'See every fee at <a href="https://www.aur.us/fees">aur.us/fees</a>',
+  footer: 'See every fee at <a href="https://www.aur.us/fees">aur.us/fees</a><br>Made with <a href="https://github.com/cryptonent/true-scale">true-scale</a>',
 
   unit: {
     shape: 'coin',

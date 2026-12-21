@@ -7,6 +7,7 @@ const IN = 0.0254; // metres in an inch
 const BEP = 'https://web.archive.org/web/20041211040320/http://www.moneyfactory.com:80/section.cfm/19';
 
 export default {
+  footer: 'Made with <a href="https://github.com/cryptonent/true-scale">true-scale</a>',
   title: 'Money, stacked in bills',
   heading: 'Money, stacked in *bills*',
   intro: 'Every US bill is the same size, whatever it is worth. Pick an amount and a bill.',
